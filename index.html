@@ -1,0 +1,58 @@
+/**
+ * Google Apps Script Web App
+ * Media Pembelajaran: Jejak Sejarah Lahirnya Pancasila (Kelas VII SMP)
+ */
+
+function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetData = ss.getSheetByName("Data_Nilai");
+    
+    // Buat sheet jika belum ada
+    if (!sheetData) {
+      sheetData = ss.insertSheet("Data_Nilai");
+      sheetData.appendRow([
+        "Timestamp",
+        "Nama Peserta Didik",
+        "Kelas",
+        "Aktivitas",
+        "Skor Kuis",
+        "Status Ketuntasan (KKTP 75)",
+        "Kategori Pencapaian",
+        "Rincian Jawaban Kuis",
+        "Hasil Refleksi Pembelajaran"
+      ]);
+    }
+
+    var data = JSON.parse(e.postData.contents);
+    var skor = Number(data.skor) || 0;
+    var statusTuntas = skor >= 75 ? "TUNTAS" : "BELUM TUNTAS";
+
+    sheetData.appendRow([
+      data.tanggal || new Date().toLocaleString("id-ID"),
+      data.nama || "-",
+      data.kelas || "-",
+      data.jenis || "Kuis",
+      skor,
+      statusTuntas,
+      data.kategori || "-",
+      data.jawabanKuis || "-",
+      data.refleksi || "-"
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", message: "Data tersimpan" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService
+    .createTextOutput("Layanan Web App Jejak Sejarah Lahirnya Pancasila Aktif.")
+    .setMimeType(ContentService.MimeType.TEXT);
+}
